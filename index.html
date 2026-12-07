@@ -50,6 +50,10 @@
             background-color: rgb(135, 135, 135);
         }
 
+        .button:not([href]) {
+            cursor: default;
+        }
+
         .button svg {
             margin-right: 8px;
             fill: currentColor;
@@ -157,114 +161,89 @@
             background-color: #000;
         }
 
-        .scene .media-item {
-            flex: 1 1 100%;
-        }
-
-        .media-item video.tall {
-            max-height: 85vh;
-        }
-
-        figcaption {
-            font-size: 1.0em;
-            color: rgb(118, 118, 118);
-            text-align: center;
-            padding: 8px 5px;
-        }
-
-        .result-subsection {
-            margin-top: 25px;
-        }
-
-        .scene {
-            margin: 40px 0 60px;
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-            margin: 10px 0;
-        }
-
-        table.trials {
-            border-collapse: collapse;
-            margin: 0 auto;
-            font-size: 1.0em;
-            color: rgb(80, 80, 80);
-        }
-
-        table.trials th,
-        table.trials td {
-            padding: 6px 12px;
-            border-bottom: 1px solid #eee;
-            text-align: left;
-        }
-
-        table.trials th {
-            color: rgb(118, 118, 118);
-            font-weight: bold;
-        }
-
-        table.trials td.num,
-        table.trials th.num {
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-
-        table.trials tr.sel td {
-            font-weight: bold;
-            color: rgb(31, 122, 58);
-        }
-
         .sel-word {
             font-weight: bold;
             color: rgb(31, 122, 58);
         }
 
-        .speed {
+        .carousel {
             display: flex;
-            justify-content: center;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin: 10px 0;
-            color: rgb(118, 118, 118);
+            gap: 12px;
+            margin: 20px 0 10px;
         }
 
-        .speed button {
+        .carousel-viewport {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .slide {
+            display: none;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        .slide h4 {
+            margin: 0 0 12px;
+        }
+
+        .slide video {
+            display: block;
+            max-width: 100%;
+            margin: 0 auto 12px;
+            background-color: #000;
+            border: 1px solid #eee;
+            border-radius: 3px;
+        }
+
+        .slide video.tall {
+            max-height: 75vh;
+        }
+
+        .carousel-arrow {
+            flex: 0 0 auto;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background-color: rgb(0, 0, 0);
+            color: white;
+            font-size: 1.6em;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .carousel-arrow:hover {
+            background-color: rgb(135, 135, 135);
+        }
+
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 5px 0 20px;
+        }
+
+        .carousel-dots button {
             font: inherit;
-            padding: 4px 10px;
-            border-radius: 4px;
-            border: 1px solid #ccc;
+            font-size: 0.95em;
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1px solid #ddd;
             background: #fff;
             color: #333;
             cursor: pointer;
         }
 
-        .speed button[aria-pressed="true"] {
+        .carousel-dots button[aria-current="true"] {
             background: rgb(0, 0, 0);
             border-color: rgb(0, 0, 0);
             color: #fff;
-        }
-
-        .scene-nav {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin: 10px 0;
-        }
-
-        .scene-nav a {
-            text-decoration: none;
-            color: #333;
-            border: 1px solid #ddd;
-            padding: 4px 12px;
-            border-radius: 999px;
-        }
-
-        .scene-nav a:hover {
-            border-color: rgb(144, 127, 98);
         }
 
         .citation-section {
@@ -319,8 +298,8 @@
         <h1 class="title">AutoCOLMAP: An Agentic Harness for Tuning SfM<br>in 3D Gaussian Splatting</h1>
         <div class="authors">
             <a href="https://evelinyin.github.io/homepage/">Hairong Yin</a><sup>1</sup>,
-            Srujan Deolasee<sup>2</sup>,
-            Jonathan Huang<sup>2</sup>,
+            <a href="https://www.linkedin.com/in/srujan-deolasee/">Srujan Deolasee</a><sup>2</sup>,
+            <a href="https://www.linkedin.com/in/jonathan-huang-20717525/">Jonathan Huang</a><sup>2</sup>,
             <a href="https://raymond-yeh.com/">Raymond A. Yeh</a><sup>1</sup>
         </div>
         <div class="organization"><sup>1</sup>Purdue University, <sup>2</sup>General Robotics</div>
@@ -334,7 +313,8 @@
                 Paper PDF
             </a>
 
-            <a href="https://github.com/EvelinYin/AutoCOLMAP" class="button" target="_blank">
+            <!-- TODO: add href="https://github.com/EvelinYin/AutoCOLMAP" once the code is released -->
+            <a class="button" title="Code coming soon">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
                     <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
                 </svg>
@@ -389,115 +369,41 @@
 
             <div class="result-subsection">
                 <h3>Search Trials on Handheld Mobile Captures</h3>
-                <ul class="notes">
-                    <li>Four scenes from the three mobile-capture datasets (MuSHRoom, ARKitScenes, ScanNet++). For each scene we show three trials of the COLMAP configuration search; the last one (<span class="sel-word">green</span>) is the trial the search selected.</li>
-                    <li><b>Novel-view video:</b> each trial's 3DGS model rendered along a smooth novel camera path; the fourth panel is the nearest captured photo, for reference.</li>
-                    <li><b>Trajectory video:</b> each trial's recovered camera trajectory compared with the device poses (grey). Red lines are position errors; &times; marks frames the trial did not register.</li>
-                    <li><b>val PSNR</b> is the search score on held-out frames. <b>ATE</b> (absolute trajectory error) aligns the trial's camera centres to the device trajectory with a similarity transform (Umeyama), using the frames both registered.</li>
-                    <li>The device trajectories (ARKit for ARKitScenes and ScanNet++, Polycam for MuSHRoom) are <i>not</i> ground truth. ATE is only a rough reference for pose quality: a large value flags a broken reconstruction, while small differences (around 1&ndash;2%) should not be over-interpreted.</li>
-                </ul>
+                <p>Three COLMAP search trials per scene; the one in <span class="sel-word">green</span> is selected by AutoCOLMAP.
+                    Top: 3DGS renders along a novel camera path, with the nearest captured photo for reference.
+                    Bottom: recovered camera trajectories against the device poses (grey).</p>
 
-                <nav class="scene-nav">
-                    <a href="#mushroom-koivu">MuSHRoom: koivu</a>
-                    <a href="#mushroom-activity">MuSHRoom: activity</a>
-                    <a href="#arkitscenes">ARKitScenes: 44358505</a>
-                    <a href="#scannetpp">ScanNet++: 8b5caf3398</a>
-                </nav>
-                <div class="speed" role="group" aria-label="Playback speed for all videos">
-                    <span>Playback speed:</span>
-                    <button type="button" data-rate="0.5">0.5&times;</button>
-                    <button type="button" data-rate="0.75">0.75&times;</button>
-                    <button type="button" data-rate="1" aria-pressed="true">1&times;</button>
-                    <button type="button" data-rate="1.5">1.5&times;</button>
-                    <button type="button" data-rate="2">2&times;</button>
-                </div>
-
-                <div class="scene" id="mushroom-koivu">
-                    <h4>MuSHRoom: koivu</h4>
-                    <div class="table-wrap"><table class="trials">
-                        <thead><tr><th>Trial</th><th>LLM change (vs. previous trial)</th><th class="num">val PSNR (dB)</th><th class="num">ATE (% of extent)</th><th class="num">Registered</th></tr></thead>
-                        <tbody>
-                            <tr><td>0</td><td>initial configuration from Stage 1 (no LLM)</td><td class="num">17.63</td><td class="num">33.6</td><td class="num">292 / 294</td></tr>
-                            <tr><td>1</td><td>domain-size pooling on</td><td class="num">20.07</td><td class="num">38.7</td><td class="num">292 / 294</td></tr>
-                            <tr class="sel"><td>2 (selected)</td><td>SIFT peak threshold 0.005, max features 16384</td><td class="num">22.17</td><td class="num">18.2</td><td class="num">293 / 294</td></tr>
-                        </tbody>
-                    </table></div>
-                    <div class="results-media">
-                        <figure class="media-item">
+                <div class="carousel" id="trial-carousel" aria-roledescription="carousel" aria-label="Search-trial videos">
+                    <button type="button" class="carousel-arrow" data-step="-1" aria-label="Previous scene">&#8249;</button>
+                    <div class="carousel-viewport">
+                        <div class="slide active" role="group" aria-roledescription="slide" aria-label="MuSHRoom: koivu">
+                            <h4>MuSHRoom: koivu</h4>
                             <video class="tall" src="./assets/videos/mushroom_koivu_trials_path.mp4" poster="./assets/images/posters/mushroom_koivu_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <figcaption>Novel-view path, trials 0, 1, 2.</figcaption>
-                        </figure>
-                        <figure class="media-item">
                             <video src="./assets/videos/mushroom_koivu_trajectory.mp4" poster="./assets/images/posters/mushroom_koivu_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <figcaption>Camera trajectories, trials 0, 1, 2.</figcaption>
-                        </figure>
-                    </div>
-                </div>
-
-                <div class="scene" id="mushroom-activity">
-                    <h4>MuSHRoom: activity</h4>
-                    <div class="table-wrap"><table class="trials">
-                        <thead><tr><th>Trial</th><th>LLM change (vs. previous trial)</th><th class="num">val PSNR (dB)</th><th class="num">ATE (% of extent)</th><th class="num">Registered</th></tr></thead>
-                        <tbody>
-                            <tr><td>1</td><td>max features 16384</td><td class="num">18.46</td><td class="num">24.3</td><td class="num">734 / 745</td></tr>
-                            <tr><td>3</td><td>min PnP inliers 30</td><td class="num">19.33</td><td class="num">20.7</td><td class="num">729 / 745</td></tr>
-                            <tr class="sel"><td>5 (selected)</td><td>focal length and distortion fixed in bundle adjustment, pose-prior position std 0.1</td><td class="num">19.98</td><td class="num">18.5</td><td class="num">741 / 745</td></tr>
-                        </tbody>
-                    </table></div>
-                    <div class="results-media">
-                        <figure class="media-item">
+                        </div>
+                        <div class="slide" role="group" aria-roledescription="slide" aria-label="MuSHRoom: activity">
+                            <h4>MuSHRoom: activity</h4>
                             <video class="tall" src="./assets/videos/mushroom_activity_trials_path.mp4" poster="./assets/images/posters/mushroom_activity_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <figcaption>Novel-view path, trials 1, 3, 5 (capture frames 1&ndash;300).</figcaption>
-                        </figure>
-                        <figure class="media-item">
                             <video src="./assets/videos/mushroom_activity_trajectory.mp4" poster="./assets/images/posters/mushroom_activity_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <figcaption>Camera trajectories, trials 1, 3, 5.</figcaption>
-                        </figure>
-                    </div>
-                </div>
-
-                <div class="scene" id="arkitscenes">
-                    <h4>ARKitScenes: 44358505</h4>
-                    <div class="table-wrap"><table class="trials">
-                        <thead><tr><th>Trial</th><th>LLM change (vs. previous trial)</th><th class="num">val PSNR (dB)</th><th class="num">ATE (% of extent)</th><th class="num">Registered</th></tr></thead>
-                        <tbody>
-                            <tr><td>0</td><td>initial configuration from Stage 1 (no LLM)</td><td class="num">23.34</td><td class="num">1.2</td><td class="num">618 / 629</td></tr>
-                            <tr><td>1</td><td>transitive matching on</td><td class="num">23.70</td><td class="num">1.2</td><td class="num">622 / 629</td></tr>
-                            <tr class="sel"><td>3 (selected)</td><td>domain-size pooling on, max features 8192</td><td class="num">24.81</td><td class="num">1.2</td><td class="num">628 / 629</td></tr>
-                        </tbody>
-                    </table></div>
-                    <div class="results-media">
-                        <figure class="media-item">
+                        </div>
+                        <div class="slide" role="group" aria-roledescription="slide" aria-label="ARKitScenes: 44358505">
+                            <h4>ARKitScenes: 44358505</h4>
                             <video class="tall" src="./assets/videos/arkitscenes_44358505_trials_path.mp4" poster="./assets/images/posters/arkitscenes_44358505_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <figcaption>Novel-view path, trials 0, 1, 3 (capture frames 181&ndash;360, rotated upright).</figcaption>
-                        </figure>
-                        <figure class="media-item">
                             <video src="./assets/videos/arkitscenes_44358505_trajectory.mp4" poster="./assets/images/posters/arkitscenes_44358505_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <figcaption>Camera trajectories, trials 0, 1, 3.</figcaption>
-                        </figure>
-                    </div>
-                </div>
-
-                <div class="scene" id="scannetpp">
-                    <h4>ScanNet++: 8b5caf3398</h4>
-                    <div class="table-wrap"><table class="trials">
-                        <thead><tr><th>Trial</th><th>LLM change (vs. previous trial)</th><th class="num">val PSNR (dB)</th><th class="num">ATE (% of extent)</th><th class="num">Registered</th></tr></thead>
-                        <tbody>
-                            <tr><td>1</td><td>max features 16384</td><td class="num">20.61</td><td class="num">7.1</td><td class="num">1299 / 1325</td></tr>
-                            <tr><td>3</td><td>principal point refined in bundle adjustment</td><td class="num">21.86</td><td class="num">1.2</td><td class="num">1296 / 1325</td></tr>
-                            <tr class="sel"><td>5 (selected)</td><td>max features 8192, pose-prior position std 0.5</td><td class="num">22.27</td><td class="num">1.3</td><td class="num">1301 / 1325</td></tr>
-                        </tbody>
-                    </table></div>
-                    <div class="results-media">
-                        <figure class="media-item">
+                        </div>
+                        <div class="slide" role="group" aria-roledescription="slide" aria-label="ScanNet++: 8b5caf3398">
+                            <h4>ScanNet++: 8b5caf3398</h4>
                             <video class="tall" src="./assets/videos/scannetpp_8b5caf3398_trials_path.mp4" poster="./assets/images/posters/scannetpp_8b5caf3398_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <figcaption>Novel-view path, trials 1, 3, 5.</figcaption>
-                        </figure>
-                        <figure class="media-item">
                             <video src="./assets/videos/scannetpp_8b5caf3398_trajectory.mp4" poster="./assets/images/posters/scannetpp_8b5caf3398_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <figcaption>Camera trajectories, trials 1, 3, 5.</figcaption>
-                        </figure>
+                        </div>
                     </div>
+                    <button type="button" class="carousel-arrow" data-step="1" aria-label="Next scene">&#8250;</button>
+                </div>
+                <div class="carousel-dots" role="group" aria-label="Choose scene">
+                    <button type="button" data-index="0" aria-current="true">MuSHRoom: koivu</button>
+                    <button type="button" data-index="1">MuSHRoom: activity</button>
+                    <button type="button" data-index="2">ARKitScenes: 44358505</button>
+                    <button type="button" data-index="3">ScanNet++: 8b5caf3398</button>
                 </div>
             </div>
 
@@ -562,14 +468,31 @@
 
     <script>
         (function () {
-            var buttons = document.querySelectorAll(".speed button");
-            var videos = document.querySelectorAll("video");
-            function setRate(r) {
-                videos.forEach(function (v) { v.playbackRate = r; v.defaultPlaybackRate = r; });
-                buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(parseFloat(b.dataset.rate) === r)); });
+            var carousel = document.getElementById("trial-carousel");
+            var slides = carousel.querySelectorAll(".slide");
+            var dots = document.querySelectorAll(".carousel-dots button");
+            var current = 0;
+            function show(i) {
+                current = (i + slides.length) % slides.length;
+                slides.forEach(function (s, k) {
+                    var on = k === current;
+                    s.classList.toggle("active", on);
+                    if (!on) { s.querySelectorAll("video").forEach(function (v) { v.pause(); }); }
+                });
+                dots.forEach(function (d, k) {
+                    if (k === current) { d.setAttribute("aria-current", "true"); }
+                    else { d.removeAttribute("aria-current"); }
+                });
             }
-            buttons.forEach(function (b) {
-                b.addEventListener("click", function () { setRate(parseFloat(b.dataset.rate)); });
+            carousel.querySelectorAll(".carousel-arrow").forEach(function (b) {
+                b.addEventListener("click", function () { show(current + parseInt(b.dataset.step, 10)); });
+            });
+            dots.forEach(function (d) {
+                d.addEventListener("click", function () { show(parseInt(d.dataset.index, 10)); });
+            });
+            carousel.addEventListener("keydown", function (e) {
+                if (e.key === "ArrowLeft") { show(current - 1); }
+                if (e.key === "ArrowRight") { show(current + 1); }
             });
         })();
     </script>
