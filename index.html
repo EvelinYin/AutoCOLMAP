@@ -166,16 +166,35 @@
             color: rgb(31, 122, 58);
         }
 
-        .carousel {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin: 20px 0 10px;
+        figcaption {
+            font-size: 1.0em;
+            color: rgb(118, 118, 118);
+            text-align: center;
+            padding: 8px 5px;
         }
 
-        .carousel-viewport {
-            flex: 1 1 auto;
+        .result-subsection {
+            margin-top: 25px;
+        }
+
+        .slide-pair {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .slide-pair figure {
+            margin: 0;
             min-width: 0;
+        }
+
+        .slide-pair video {
+            display: block;
+            width: 100%;
+            height: auto;
+            background-color: #000;
+            border: 1px solid #eee;
+            border-radius: 3px;
         }
 
         .slide {
@@ -186,50 +205,15 @@
             display: block;
         }
 
-        .slide h4 {
-            margin: 0 0 12px;
-        }
-
-        .slide video {
-            display: block;
-            max-width: 100%;
-            margin: 0 auto 12px;
-            background-color: #000;
-            border: 1px solid #eee;
-            border-radius: 3px;
-        }
-
-        .slide video.tall {
-            max-height: 75vh;
-        }
-
-        .carousel-arrow {
-            flex: 0 0 auto;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            border: none;
-            background-color: rgb(0, 0, 0);
-            color: white;
-            font-size: 1.6em;
-            line-height: 1;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        }
-
-        .carousel-arrow:hover {
-            background-color: rgb(135, 135, 135);
-        }
-
-        .carousel-dots {
+        .scene-tabs {
             display: flex;
             justify-content: center;
             gap: 8px;
             flex-wrap: wrap;
-            margin: 5px 0 20px;
+            margin: 15px 0 20px;
         }
 
-        .carousel-dots button {
+        .scene-tabs button {
             font: inherit;
             font-size: 0.95em;
             padding: 4px 12px;
@@ -240,7 +224,7 @@
             cursor: pointer;
         }
 
-        .carousel-dots button[aria-current="true"] {
+        .scene-tabs button[aria-current="true"] {
             background: rgb(0, 0, 0);
             border-color: rgb(0, 0, 0);
             color: #fff;
@@ -284,6 +268,14 @@
 
             .media-item {
                 flex: 1 1 100%;
+            }
+
+            .slide-pair {
+                flex-direction: column;
+            }
+
+            .slide-pair figure {
+                width: 100%;
             }
 
             .button {
@@ -370,40 +362,64 @@
             <div class="result-subsection">
                 <h3>Search Trials on Handheld Mobile Captures</h3>
                 <p>Three COLMAP search trials per scene; the one in <span class="sel-word">green</span> is selected by AutoCOLMAP.
-                    Top: 3DGS renders along a novel camera path, with the nearest captured photo for reference.
-                    Bottom: recovered camera trajectories against the device poses (grey).</p>
+                    Left: 3DGS renders along a novel camera path, with the nearest captured photo for reference.
+                    Right: recovered camera trajectories against the device poses (grey).</p>
 
-                <div class="carousel" id="trial-carousel" aria-roledescription="carousel" aria-label="Search-trial videos">
-                    <button type="button" class="carousel-arrow" data-step="-1" aria-label="Previous scene">&#8249;</button>
-                    <div class="carousel-viewport">
-                        <div class="slide active" role="group" aria-roledescription="slide" aria-label="MuSHRoom: koivu">
-                            <h4>MuSHRoom: koivu</h4>
-                            <video class="tall" src="./assets/videos/mushroom_koivu_trials_path.mp4" poster="./assets/images/posters/mushroom_koivu_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <video src="./assets/videos/mushroom_koivu_trajectory.mp4" poster="./assets/images/posters/mushroom_koivu_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                        </div>
-                        <div class="slide" role="group" aria-roledescription="slide" aria-label="MuSHRoom: activity">
-                            <h4>MuSHRoom: activity</h4>
-                            <video class="tall" src="./assets/videos/mushroom_activity_trials_path.mp4" poster="./assets/images/posters/mushroom_activity_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <video src="./assets/videos/mushroom_activity_trajectory.mp4" poster="./assets/images/posters/mushroom_activity_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                        </div>
-                        <div class="slide" role="group" aria-roledescription="slide" aria-label="ARKitScenes: 44358505">
-                            <h4>ARKitScenes: 44358505</h4>
-                            <video class="tall" src="./assets/videos/arkitscenes_44358505_trials_path.mp4" poster="./assets/images/posters/arkitscenes_44358505_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <video src="./assets/videos/arkitscenes_44358505_trajectory.mp4" poster="./assets/images/posters/arkitscenes_44358505_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                        </div>
-                        <div class="slide" role="group" aria-roledescription="slide" aria-label="ScanNet++: 8b5caf3398">
-                            <h4>ScanNet++: 8b5caf3398</h4>
-                            <video class="tall" src="./assets/videos/scannetpp_8b5caf3398_trials_path.mp4" poster="./assets/images/posters/scannetpp_8b5caf3398_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                            <video src="./assets/videos/scannetpp_8b5caf3398_trajectory.mp4" poster="./assets/images/posters/scannetpp_8b5caf3398_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                        </div>
-                    </div>
-                    <button type="button" class="carousel-arrow" data-step="1" aria-label="Next scene">&#8250;</button>
-                </div>
-                <div class="carousel-dots" role="group" aria-label="Choose scene">
+                <div class="scene-tabs" role="group" aria-label="Choose scene">
                     <button type="button" data-index="0" aria-current="true">MuSHRoom: koivu</button>
                     <button type="button" data-index="1">MuSHRoom: activity</button>
                     <button type="button" data-index="2">ARKitScenes: 44358505</button>
                     <button type="button" data-index="3">ScanNet++: 8b5caf3398</button>
+                </div>
+                <div id="trial-scenes">
+                    <div class="slide active" role="group" aria-label="MuSHRoom: koivu">
+                        <div class="slide-pair">
+                            <figure style="flex: 0.724 1 0">
+                                <video src="./assets/videos/mushroom_koivu_trials_path.mp4" poster="./assets/images/posters/mushroom_koivu_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
+                                <figcaption>Novel-view renders</figcaption>
+                            </figure>
+                            <figure style="flex: 1.167 1 0">
+                                <video src="./assets/videos/mushroom_koivu_trajectory.mp4" poster="./assets/images/posters/mushroom_koivu_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
+                                <figcaption>Camera trajectories</figcaption>
+                            </figure>
+                        </div>
+                    </div>
+                    <div class="slide" role="group" aria-label="MuSHRoom: activity">
+                        <div class="slide-pair">
+                            <figure style="flex: 0.724 1 0">
+                                <video src="./assets/videos/mushroom_activity_trials_path.mp4" poster="./assets/images/posters/mushroom_activity_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
+                                <figcaption>Novel-view renders</figcaption>
+                            </figure>
+                            <figure style="flex: 1.167 1 0">
+                                <video src="./assets/videos/mushroom_activity_trajectory.mp4" poster="./assets/images/posters/mushroom_activity_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
+                                <figcaption>Camera trajectories</figcaption>
+                            </figure>
+                        </div>
+                    </div>
+                    <div class="slide" role="group" aria-label="ARKitScenes: 44358505">
+                        <div class="slide-pair">
+                            <figure style="flex: 1.275 1 0">
+                                <video src="./assets/videos/arkitscenes_44358505_trials_path.mp4" poster="./assets/images/posters/arkitscenes_44358505_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
+                                <figcaption>Novel-view renders</figcaption>
+                            </figure>
+                            <figure style="flex: 1.167 1 0">
+                                <video src="./assets/videos/arkitscenes_44358505_trajectory.mp4" poster="./assets/images/posters/arkitscenes_44358505_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
+                                <figcaption>Camera trajectories</figcaption>
+                            </figure>
+                        </div>
+                    </div>
+                    <div class="slide" role="group" aria-label="ScanNet++: 8b5caf3398">
+                        <div class="slide-pair">
+                            <figure style="flex: 1.275 1 0">
+                                <video src="./assets/videos/scannetpp_8b5caf3398_trials_path.mp4" poster="./assets/images/posters/scannetpp_8b5caf3398_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
+                                <figcaption>Novel-view renders</figcaption>
+                            </figure>
+                            <figure style="flex: 1.167 1 0">
+                                <video src="./assets/videos/scannetpp_8b5caf3398_trajectory.mp4" poster="./assets/images/posters/scannetpp_8b5caf3398_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
+                                <figcaption>Camera trajectories</figcaption>
+                            </figure>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -468,31 +484,21 @@
 
     <script>
         (function () {
-            var carousel = document.getElementById("trial-carousel");
-            var slides = carousel.querySelectorAll(".slide");
-            var dots = document.querySelectorAll(".carousel-dots button");
-            var current = 0;
-            function show(i) {
-                current = (i + slides.length) % slides.length;
-                slides.forEach(function (s, k) {
-                    var on = k === current;
-                    s.classList.toggle("active", on);
-                    if (!on) { s.querySelectorAll("video").forEach(function (v) { v.pause(); }); }
+            var slides = document.querySelectorAll("#trial-scenes .slide");
+            var tabs = document.querySelectorAll(".scene-tabs button");
+            tabs.forEach(function (tab) {
+                tab.addEventListener("click", function () {
+                    var idx = parseInt(tab.dataset.index, 10);
+                    slides.forEach(function (s, k) {
+                        var on = k === idx;
+                        s.classList.toggle("active", on);
+                        if (!on) { s.querySelectorAll("video").forEach(function (v) { v.pause(); }); }
+                    });
+                    tabs.forEach(function (t, k) {
+                        if (k === idx) { t.setAttribute("aria-current", "true"); }
+                        else { t.removeAttribute("aria-current"); }
+                    });
                 });
-                dots.forEach(function (d, k) {
-                    if (k === current) { d.setAttribute("aria-current", "true"); }
-                    else { d.removeAttribute("aria-current"); }
-                });
-            }
-            carousel.querySelectorAll(".carousel-arrow").forEach(function (b) {
-                b.addEventListener("click", function () { show(current + parseInt(b.dataset.step, 10)); });
-            });
-            dots.forEach(function (d) {
-                d.addEventListener("click", function () { show(parseInt(d.dataset.index, 10)); });
-            });
-            carousel.addEventListener("keydown", function (e) {
-                if (e.key === "ArrowLeft") { show(current - 1); }
-                if (e.key === "ArrowRight") { show(current + 1); }
             });
         })();
     </script>
