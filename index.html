@@ -197,12 +197,187 @@
             border-radius: 3px;
         }
 
-        .slide {
-            display: none;
+        /* Four-way trial comparison: one vertical and one horizontal divider cross at a draggable knob.
+           The four quadrants are cropped from a single 2x2 composite video onto a canvas, so they stay frame-locked. */
+        .cmp-stage {
+            position: relative;
+            width: 100%;
+            aspect-ratio: var(--ar, 4 / 3);
+            overflow: hidden;
+            border-radius: 6px;
+            background: #111;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: pan-y;
+            cursor: crosshair;
+            isolation: isolate;
+            --dx: 50%;
+            --dy: 50%;
         }
 
-        .slide.active {
+        .cmp-stage video,
+        .cmp-stage canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             display: block;
+            pointer-events: none;
+            border: 0;
+            border-radius: 0;
+        }
+
+        /* The source video sits under the canvas (kept "visible" so mobile browsers keep decoding it). */
+        .cmp-stage video {
+            object-fit: cover;
+        }
+
+        .cmp-line {
+            position: absolute;
+            background: rgba(255, 255, 255, .95);
+            box-shadow: 0 0 0 .5px rgba(0, 0, 0, .3);
+            pointer-events: none;
+        }
+
+        .cmp-lv {
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            margin-left: -1px;
+            left: var(--dx);
+        }
+
+        .cmp-lh {
+            left: 0;
+            right: 0;
+            height: 2px;
+            margin-top: -1px;
+            top: var(--dy);
+        }
+
+        .cmp-knob {
+            position: absolute;
+            left: var(--dx);
+            top: var(--dy);
+            width: 36px;
+            height: 36px;
+            margin: -18px 0 0 -18px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .96);
+            color: #1d1d1f;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+            display: grid;
+            place-items: center;
+            cursor: move;
+            touch-action: none;
+        }
+
+        .cmp-knob svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .cmp-knob:focus-visible {
+            outline: 3px solid rgb(144, 127, 98);
+            outline-offset: 2px;
+        }
+
+        .cmp-tag {
+            position: absolute;
+            padding: 5px 9px;
+            border-radius: 8px;
+            pointer-events: none;
+            background: rgba(29, 29, 31, .7);
+            color: #f5f5f7;
+            font-size: 13px;
+            line-height: 1.3;
+            font-weight: 600;
+            transition: opacity .2s ease;
+            box-sizing: border-box;
+        }
+
+        .cmp-tag .cmp-sub {
+            display: block;
+            font-size: 11px;
+            font-weight: 400;
+            opacity: .85;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .cmp-tag.cmp-sel {
+            color: #8ff0a4;
+        }
+
+        .cmp-tag.cmp-sel .cmp-sub {
+            color: #f5f5f7;
+        }
+
+        .cmp-tag-tl { left: 10px; top: 10px; max-width: calc(var(--dx) - 20px); }
+        .cmp-tag-tr { right: 10px; top: 10px; max-width: calc(100% - var(--dx) - 20px); text-align: right; }
+        .cmp-tag-bl { left: 10px; bottom: 10px; max-width: calc(var(--dx) - 20px); }
+        .cmp-tag-br { right: 10px; bottom: 10px; max-width: calc(100% - var(--dx) - 20px); text-align: right; }
+
+        .cmp-tag.cmp-hide {
+            opacity: 0;
+        }
+
+        .cmp-busy {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            color: #f5f5f7;
+            background: rgba(29, 29, 31, .7);
+            padding: 4px 10px;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        .cmp-ctl {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .cmp-play {
+            flex: 0 0 auto;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 0;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            background: #e8e8ed;
+            color: #1d1d1f;
+        }
+
+        .cmp-play:hover {
+            background: #dcdce1;
+        }
+
+        .cmp-play svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .cmp-scrub {
+            flex: 1 1 auto;
+            min-width: 0;
+            accent-color: rgb(144, 127, 98);
+        }
+
+        .cmp-time {
+            flex: 0 0 auto;
+            font-size: 12px;
+            color: rgb(118, 118, 118);
+            font-variant-numeric: tabular-nums;
+            min-width: 7.5em;
+            text-align: right;
         }
 
         .scene-tabs {
@@ -276,6 +451,15 @@
 
             .slide-pair figure {
                 width: 100%;
+            }
+
+            .cmp-tag {
+                font-size: 11px;
+                padding: 3px 6px;
+            }
+
+            .cmp-tag .cmp-sub {
+                display: none;
             }
 
             .button {
@@ -362,7 +546,8 @@
             <div class="result-subsection">
                 <h3>Search Trials on Handheld Mobile Captures</h3>
                 <p>Three COLMAP search trials per scene; the one in <span class="sel-word">green</span> is selected by AutoCOLMAP.
-                    Left: 3DGS renders along a novel camera path, with the nearest captured photo for reference.
+                    Left: 3DGS renders along a novel camera path, one trial per quadrant, with the nearest captured photo for reference (bottom right).
+                    Move the pointer over the video, or drag the handle, to move the dividers.
                     Right: recovered camera trajectories against the device poses (grey).</p>
 
                 <div class="scene-tabs" role="group" aria-label="Choose scene">
@@ -371,55 +556,34 @@
                     <button type="button" data-index="2">ARKitScenes: 44358505</button>
                     <button type="button" data-index="3">ScanNet++: 8b5caf3398</button>
                 </div>
-                <div id="trial-scenes">
-                    <div class="slide active" role="group" aria-label="MuSHRoom: koivu">
-                        <div class="slide-pair">
-                            <figure style="flex: 0.724 1 0">
-                                <video src="./assets/videos/mushroom_koivu_trials_path.mp4" poster="./assets/images/posters/mushroom_koivu_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                                <figcaption>Novel-view renders</figcaption>
-                            </figure>
-                            <figure style="flex: 1.167 1 0">
-                                <video src="./assets/videos/mushroom_koivu_trajectory.mp4" poster="./assets/images/posters/mushroom_koivu_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                                <figcaption>Camera trajectories</figcaption>
-                            </figure>
+                <div class="slide-pair" id="trial-viewer">
+                    <figure id="cmp-fig">
+                        <div class="cmp-stage" id="cmp-stage">
+                            <video id="cmp-video" muted loop playsinline preload="metadata" disablepictureinpicture aria-hidden="true"></video>
+                            <canvas id="cmp-canvas" role="img" style="background: #111"></canvas>
+                            <div class="cmp-line cmp-lv" aria-hidden="true"></div>
+                            <div class="cmp-line cmp-lh" aria-hidden="true"></div>
+                            <div class="cmp-tag cmp-tag-tl" aria-hidden="true"></div>
+                            <div class="cmp-tag cmp-tag-tr" aria-hidden="true"></div>
+                            <div class="cmp-tag cmp-tag-bl" aria-hidden="true"></div>
+                            <div class="cmp-tag cmp-tag-br" aria-hidden="true"></div>
+                            <button type="button" class="cmp-knob" id="cmp-knob" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+                                aria-label="Divider position: left and right arrow keys move the vertical divider, up and down arrow keys move the horizontal divider">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
+                            </button>
+                            <div class="cmp-busy" id="cmp-busy" hidden>Loading&hellip;</div>
                         </div>
-                    </div>
-                    <div class="slide" role="group" aria-label="MuSHRoom: activity">
-                        <div class="slide-pair">
-                            <figure style="flex: 0.724 1 0">
-                                <video src="./assets/videos/mushroom_activity_trials_path.mp4" poster="./assets/images/posters/mushroom_activity_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                                <figcaption>Novel-view renders</figcaption>
-                            </figure>
-                            <figure style="flex: 1.167 1 0">
-                                <video src="./assets/videos/mushroom_activity_trajectory.mp4" poster="./assets/images/posters/mushroom_activity_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                                <figcaption>Camera trajectories</figcaption>
-                            </figure>
+                        <div class="cmp-ctl">
+                            <button type="button" class="cmp-play" id="cmp-play" aria-label="Play the video"></button>
+                            <input type="range" class="cmp-scrub" id="cmp-scrub" min="0" max="1000" step="1" value="0" aria-label="Seek">
+                            <span class="cmp-time" id="cmp-time">0:00 / 0:00</span>
                         </div>
-                    </div>
-                    <div class="slide" role="group" aria-label="ARKitScenes: 44358505">
-                        <div class="slide-pair">
-                            <figure style="flex: 1.275 1 0">
-                                <video src="./assets/videos/arkitscenes_44358505_trials_path.mp4" poster="./assets/images/posters/arkitscenes_44358505_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                                <figcaption>Novel-view renders</figcaption>
-                            </figure>
-                            <figure style="flex: 1.167 1 0">
-                                <video src="./assets/videos/arkitscenes_44358505_trajectory.mp4" poster="./assets/images/posters/arkitscenes_44358505_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                                <figcaption>Camera trajectories</figcaption>
-                            </figure>
-                        </div>
-                    </div>
-                    <div class="slide" role="group" aria-label="ScanNet++: 8b5caf3398">
-                        <div class="slide-pair">
-                            <figure style="flex: 1.275 1 0">
-                                <video src="./assets/videos/scannetpp_8b5caf3398_trials_path.mp4" poster="./assets/images/posters/scannetpp_8b5caf3398_trials_path.jpg" controls loop muted playsinline preload="metadata"></video>
-                                <figcaption>Novel-view renders</figcaption>
-                            </figure>
-                            <figure style="flex: 1.167 1 0">
-                                <video src="./assets/videos/scannetpp_8b5caf3398_trajectory.mp4" poster="./assets/images/posters/scannetpp_8b5caf3398_trajectory.jpg" controls loop muted playsinline preload="metadata"></video>
-                                <figcaption>Camera trajectories</figcaption>
-                            </figure>
-                        </div>
-                    </div>
+                        <figcaption>Novel-view renders</figcaption>
+                    </figure>
+                    <figure id="traj-fig" style="flex: 1.167 1 0">
+                        <video id="traj-video" controls loop muted playsinline preload="metadata"></video>
+                        <figcaption>Camera trajectories</figcaption>
+                    </figure>
                 </div>
             </div>
 
@@ -483,23 +647,221 @@
     </main>
 
     <script>
+        /* Four-way trial comparison. Each *_trials_path.mp4 is a 2x2 composite (two trials on top; the selected trial
+           and the nearest captured frame below) under a 44 px title bar, and each tile has a 52 px label strip
+           drawn over its top. We crop the four renders out of that one video onto a canvas, so the quadrants stay
+           on the same frame, and split them with a vertical and a horizontal divider that cross at a draggable knob.
+           Mouse: the crossing follows the cursor. Touch: drag the knob, or tap a point. Keyboard: arrow keys on the knob. */
         (function () {
-            var slides = document.querySelectorAll("#trial-scenes .slide");
+            var VID = "./assets/videos/", POS = "./assets/images/posters/";
+            var REF = { t: "Nearest captured frame", s: "reference, not pixel-aligned" };
+            // Tiles in composite order: top left, top right, bottom left, bottom right.
+            var SCENES = [
+                { id: "mushroom_koivu", name: "MuSHRoom: koivu", tiles: [
+                    { t: "Trial 0", s: "val PSNR 17.63 dB · initial config (no LLM)" },
+                    { t: "Trial 1", s: "val PSNR 20.07 dB · LLM: DSP=1" },
+                    { t: "Trial 2 (selected)", s: "val PSNR 22.17 dB · LLM: peak_thr=0.005, max_feat=16384", sel: true },
+                    REF] },
+                { id: "mushroom_activity", name: "MuSHRoom: activity", tiles: [
+                    { t: "Trial 1", s: "val PSNR 18.46 dB · LLM: max_feat=16384" },
+                    { t: "Trial 3", s: "val PSNR 19.33 dB · LLM: pnp_min_inl=30" },
+                    { t: "Trial 5 (selected)", s: "val PSNR 19.98 dB · LLM: refine_f=0, refine_dist=0, prior_position_std=0.1", sel: true },
+                    REF] },
+                { id: "arkitscenes_44358505", name: "ARKitScenes: 44358505", tiles: [
+                    { t: "Trial 0", s: "val PSNR 23.34 dB · initial config (no LLM)" },
+                    { t: "Trial 1", s: "val PSNR 23.70 dB · LLM: transitive=1" },
+                    { t: "Trial 3 (selected)", s: "val PSNR 24.81 dB · LLM: DSP=1, max_feat=8192", sel: true },
+                    REF] },
+                { id: "scannetpp_8b5caf3398", name: "ScanNet++: 8b5caf3398", tiles: [
+                    { t: "Trial 1", s: "val PSNR 20.61 dB · LLM: max_feat=16384" },
+                    { t: "Trial 3", s: "val PSNR 21.86 dB · LLM: ba_refine_principal_point=1" },
+                    { t: "Trial 5 (selected)", s: "val PSNR 22.27 dB · LLM: max_feat=8192, prior_position_std=0.5", sel: true },
+                    REF] }
+            ];
+            var HEAD = 44, LABEL = 52, INSET = 1;   // composite layout in video pixels; INSET skips codec bleed at tile edges
+            var POS_NAMES = ["top left", "top right", "bottom left", "bottom right"];
+            var ICON_PLAY = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>';
+            var ICON_PAUSE = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg>';
+            var RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            var stage = document.getElementById("cmp-stage"), fig = document.getElementById("cmp-fig");
+            var canvas = document.getElementById("cmp-canvas"), ctx = canvas.getContext("2d");
+            var video = document.getElementById("cmp-video"), knob = document.getElementById("cmp-knob");
+            var busy = document.getElementById("cmp-busy"), playBtn = document.getElementById("cmp-play");
+            var scrub = document.getElementById("cmp-scrub"), timeEl = document.getElementById("cmp-time");
+            var traj = document.getElementById("traj-video");
+            var tags = ["tl", "tr", "bl", "br"].map(function (k) { return stage.querySelector(".cmp-tag-" + k); });
             var tabs = document.querySelectorAll(".scene-tabs button");
-            tabs.forEach(function (tab) {
-                tab.addEventListener("click", function () {
-                    var idx = parseInt(tab.dataset.index, 10);
-                    slides.forEach(function (s, k) {
-                        var on = k === idx;
-                        s.classList.toggle("active", on);
-                        if (!on) { s.querySelectorAll("video").forEach(function (v) { v.pause(); }); }
-                    });
-                    tabs.forEach(function (t, k) {
-                        if (k === idx) { t.setAttribute("aria-current", "true"); }
-                        else { t.removeAttribute("aria-current"); }
-                    });
-                });
+            video.muted = true;
+
+            var st = { x: 50, y: 50, rects: null, poster: null, scene: -1, userPaused: false, visible: false, seeking: false, pending: false };
+
+            function tileRects(w, h) {
+                var cw = w / 2, rh = (h - HEAD) / 2, out = [];
+                for (var r = 0; r < 2; r++) for (var c = 0; c < 2; c++)
+                    out.push({ x: c * cw + INSET, y: HEAD + r * rh + LABEL + INSET, w: cw - 2 * INSET, h: rh - LABEL - 2 * INSET });
+                return out;
+            }
+            function size(w, h) {
+                if (!w || !h) return;
+                st.rects = tileRects(w, h);
+                var t = st.rects[0], cw = Math.round(t.w), ch = Math.round(t.h);
+                if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+                stage.style.setProperty("--ar", cw + " / " + ch);
+                fig.style.flex = (cw / ch).toFixed(3) + " 1 0";
+            }
+            function source() {
+                if (video.readyState >= 2) return video;
+                var p = st.poster;
+                return p && p.complete && p.naturalWidth ? p : null;
+            }
+            function draw() {
+                var src = source(); if (!src || !st.rects) return;
+                var W = canvas.width, H = canvas.height;
+                var X = Math.round(st.x / 100 * W), Y = Math.round(st.y / 100 * H);
+                var q = [[0, 0, X, Y], [X, 0, W - X, Y], [0, Y, X, H - Y], [X, Y, W - X, H - Y]];
+                for (var i = 0; i < 4; i++) {
+                    var r = st.rects[i], a = q[i];
+                    if (a[2] > 0 && a[3] > 0) ctx.drawImage(src, r.x + a[0], r.y + a[1], a[2], a[3], a[0], a[1], a[2], a[3]);
+                }
+            }
+
+            /* ---- dividers ---- */
+            function setXY(x, y) {
+                st.x = Math.max(0, Math.min(100, x));
+                st.y = Math.max(0, Math.min(100, y));
+                stage.style.setProperty("--dx", st.x + "%");
+                stage.style.setProperty("--dy", st.y + "%");
+                var W = stage.clientWidth, H = stage.clientHeight;
+                var L = st.x / 100 * W, R = W - L, T = st.y / 100 * H, B = H - T;
+                var minW = 90, minH = 50;
+                tags[0].classList.toggle("cmp-hide", L < minW || T < minH);
+                tags[1].classList.toggle("cmp-hide", R < minW || T < minH);
+                tags[2].classList.toggle("cmp-hide", L < minW || B < minH);
+                tags[3].classList.toggle("cmp-hide", R < minW || B < minH);
+                knob.setAttribute("aria-valuenow", Math.round(st.x));
+                knob.setAttribute("aria-valuetext", Math.round(st.x) + " percent across, " + Math.round(st.y) + " percent down");
+                draw();
+            }
+            function pct(e) {
+                var r = stage.getBoundingClientRect();
+                return [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100];
+            }
+            var drag = null, tap = null;
+            stage.addEventListener("pointermove", function (e) {
+                if (drag === e.pointerId || (e.pointerType === "mouse" && drag === null)) { var p = pct(e); setXY(p[0], p[1]); }
+                if (tap && tap.id === e.pointerId && Math.abs(e.clientX - tap.x) + Math.abs(e.clientY - tap.y) > 10) tap = null;
             });
+            stage.addEventListener("pointerdown", function (e) {
+                if (e.target.closest(".cmp-knob")) {
+                    drag = e.pointerId; knob.setPointerCapture(e.pointerId); e.preventDefault();
+                } else if (e.pointerType === "mouse") {
+                    var p = pct(e); setXY(p[0], p[1]);
+                } else {
+                    tap = { id: e.pointerId, x: e.clientX, y: e.clientY };
+                }
+            });
+            stage.addEventListener("pointerup", function (e) {
+                if (drag === e.pointerId) drag = null;
+                if (tap && tap.id === e.pointerId) { var p = pct(e); setXY(p[0], p[1]); tap = null; }
+            });
+            stage.addEventListener("pointercancel", function () { drag = null; tap = null; });
+            knob.addEventListener("keydown", function (e) {
+                var s = e.shiftKey ? 10 : 2, k = e.key;
+                if (k === "ArrowLeft") setXY(st.x - s, st.y);
+                else if (k === "ArrowRight") setXY(st.x + s, st.y);
+                else if (k === "ArrowUp") setXY(st.x, st.y - s);
+                else if (k === "ArrowDown") setXY(st.x, st.y + s);
+                else if (k === "Home") setXY(50, 50);
+                else return;
+                e.preventDefault();
+            });
+            window.addEventListener("resize", function () { setXY(st.x, st.y); });
+
+            /* ---- playback ---- */
+            function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); }
+            function syncUI() {
+                var d = video.duration;
+                if (!st.seeking && isFinite(d) && d > 0) scrub.value = Math.round(video.currentTime / d * 1000);
+                timeEl.textContent = fmt(video.currentTime) + " / " + fmt(isFinite(d) ? d : 0);
+            }
+            function tick() { st.pending = false; draw(); syncUI(); schedule(); }
+            function schedule() {
+                if (st.pending || video.paused) return;
+                st.pending = true;
+                if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(tick);
+                else requestAnimationFrame(tick);
+            }
+            function play() { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+            function playIcon() {
+                var on = !video.paused;
+                playBtn.innerHTML = on ? ICON_PAUSE : ICON_PLAY;
+                playBtn.setAttribute("aria-label", on ? "Pause the video" : "Play the video");
+            }
+            video.addEventListener("play", function () { playIcon(); schedule(); });
+            video.addEventListener("pause", function () { playIcon(); busy.hidden = true; });
+            video.addEventListener("loadedmetadata", function () { size(video.videoWidth, video.videoHeight); syncUI(); });
+            video.addEventListener("loadeddata", function () { draw(); syncUI(); });
+            video.addEventListener("seeked", function () { draw(); syncUI(); busy.hidden = true; });
+            video.addEventListener("waiting", function () { busy.hidden = false; });
+            video.addEventListener("playing", function () { busy.hidden = true; });
+            video.addEventListener("canplay", function () { busy.hidden = true; });
+            playBtn.addEventListener("click", function () {
+                if (video.paused) { st.userPaused = false; play(); } else { st.userPaused = true; video.pause(); }
+            });
+            scrub.addEventListener("input", function () {
+                st.seeking = true;
+                var d = video.duration;
+                if (isFinite(d) && d > 0) { video.currentTime = scrub.value / 1000 * d; timeEl.textContent = fmt(video.currentTime) + " / " + fmt(d); }
+            });
+            scrub.addEventListener("change", function () { st.seeking = false; });
+            playIcon();
+
+            // Play while the stage is on screen, unless the viewer paused it or prefers reduced motion.
+            function maybePlay() { if (st.visible && !st.userPaused && !RM) play(); }
+            if ("IntersectionObserver" in window) {
+                new IntersectionObserver(function (ents) {
+                    ents.forEach(function (e) {
+                        st.visible = e.isIntersecting && e.intersectionRatio >= 0.35;
+                        if (st.visible) maybePlay(); else video.pause();
+                    });
+                }, { threshold: [0, 0.35, 0.6] }).observe(stage);
+            }
+
+            /* ---- scenes ---- */
+            function load(i) {
+                if (i === st.scene) return;
+                st.scene = i;
+                var s = SCENES[i];
+                video.pause(); st.pending = false;
+                var poster = new Image();
+                poster.onload = function () { if (st.poster !== poster) return; if (video.readyState < 2) { size(poster.naturalWidth, poster.naturalHeight); draw(); } };
+                st.poster = poster;
+                poster.src = POS + s.id + "_trials_path.jpg";
+                video.src = VID + s.id + "_trials_path.mp4";
+                video.load();
+                s.tiles.forEach(function (t, k) {
+                    tags[k].innerHTML = "";
+                    tags[k].appendChild(document.createTextNode(t.t));
+                    var sub = document.createElement("span"); sub.className = "cmp-sub"; sub.textContent = t.s;
+                    tags[k].appendChild(sub);
+                    tags[k].classList.toggle("cmp-sel", !!t.sel);
+                });
+                canvas.setAttribute("aria-label", "Novel-view renders for " + s.name + ": " +
+                    s.tiles.map(function (t, k) { return t.t + " (" + POS_NAMES[k] + ")"; }).join(", "));
+                traj.poster = POS + s.id + "_trajectory.jpg";
+                traj.src = VID + s.id + "_trajectory.mp4";
+                scrub.value = 0; timeEl.textContent = "0:00 / 0:00";
+                tabs.forEach(function (t, k) {
+                    if (k === i) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
+                });
+                setXY(st.x, st.y);
+                maybePlay();
+            }
+            tabs.forEach(function (tab) {
+                tab.addEventListener("click", function () { load(parseInt(tab.dataset.index, 10)); });
+            });
+            load(0);
         })();
     </script>
 </body>
